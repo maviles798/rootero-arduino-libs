@@ -42,10 +42,11 @@ CONFIG_MBEDTLS_TLS_CLIENT_ONLY=y
 
 # --- r2: more free memory ---
 # Without DTLS the stock request for dynamic TLS buffers takes effect: a session holds a
-# record buffer only while a record is read or sent, and frees the peer certificate and
-# the CA chain after the handshake.
+# record buffer only while a record is read or sent, and frees its own key and certificate
+# data and the CA chain after the handshake (every connect must set them again: esp-tls and
+# Arduino's NetworkClientSecure do).
 CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
-CONFIG_MBEDTLS_DYNAMIC_FREE_PEER_CERT=y
 CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CA_CERT=y
 # The timer task used about 400 B of its 8 KB stack.
 CONFIG_ESP_TIMER_TASK_STACK_SIZE=4096
