@@ -8,7 +8,7 @@ sources and their [esp32-arduino-lib-builder](https://github.com/espressif/esp32
 - `rootero.defconfig`: the settings that differ from stock.
 - `Dockerfile`, `build-in-container.sh`: the build.
 - `package.sh`, `check.sh`: pack a build, and check it against the stock libraries.
-- `rootero.defconfig.expect`: the exact difference to the stock settings that the check allows.
+- `expect/<chip>.diff`: the exact difference to the stock settings that the check allows, per chip.
 
 ## Build
 
@@ -34,7 +34,8 @@ also becomes a pre-release. Mark it as a full release by hand after a bench test
 
 By hand: `./package.sh <n>` packs a build, `./check.sh <n>` checks it.
 
-A change of settings: edit `rootero.defconfig` and `rootero.defconfig.expect` together.
+A change of settings: edit `rootero.defconfig`, build, and review the new `expect/<chip>.diff` files
+(`diff out/stock/esp32-arduino-libs/<chip>/sdkconfig out/<name>/esp32-arduino-libs/<chip>/sdkconfig | grep '^[<>]'`).
 A new Arduino core: new commits and stock URL in `pins.env`, new lock files in `locks/`.
 
 The libraries keep their original licenses (see the Espressif repositories).

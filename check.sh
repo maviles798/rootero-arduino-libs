@@ -1,7 +1,7 @@
 #!/bin/bash
 # check.sh <release number> — the gate for a packed build (out/rootero-libs-<core>-r<n>).
 # Fails unless the package differs from the stock libraries only where we chose:
-#   - each chip's settings (sdkconfig) differ from stock by exactly rootero.defconfig.expect;
+#   - each chip's settings (sdkconfig) differ from stock by exactly expect/<chip>.diff;
 #   - each chip has the same files as stock;
 #   - the marker file and the layout are what PlatformIO and the hub builder expect.
 set -eo pipefail
@@ -33,8 +33,11 @@ grep -q "\"version\": \"[^\"]*+rootero\.$CORE_VERSION\.r$N\"" "$P/package.json" 
 
 for chip in ${CHIPS//,/ }; do
     [ -d "$P/$chip" ] || fail "$chip is missing"
-    if ! diff <(diff "$S/$chip/sdkconfig" "$P/$chip/sdkconfig" | grep '^[<>]') rootero.defconfig.expect; then
-        fail "$chip: the settings differ from stock in another way than rootero.defconfig.expect"
+    # One file per chip: a setting pulls others with it, and not the same ones on every chip.
+    expect="expect/$chip.diff"
+    [ -f "$expect" ] || fail "$chip: no $expect"
+    if ! diff <(diff "$S/$chip/sdkconfig" "$P/$chip/sdkconfig" | grep '^[<>]') "$expect"; then
+        fail "$chip: the settings differ from stock in another way than $expect"
     fi
     # Stock keeps a copy of versions.txt in each chip folder; the build recipe does not.
     if ! diff <(cd "$S/$chip" && find . | grep -v '^\./versions\.txt$' | LC_ALL=C sort) \

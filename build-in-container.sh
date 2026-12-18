@@ -27,6 +27,11 @@ if [ -n "$SETTINGS" ]; then
     echo "* Rootero settings:"; cat "/recipe/$SETTINGS"
     printf '\n' >> configs/defconfig.common
     cat "/recipe/$SETTINGS" >> configs/defconfig.common
+    # A chip's own file is read after the common one and wins: add the settings there too.
+    for target in ${TARGETS//,/ }; do
+        printf '\n' >> "configs/defconfig.$target"
+        cat "/recipe/$SETTINGS" >> "configs/defconfig.$target"
+    done
 fi
 fetch_commit components/arduino_tinyusb/tinyusb https://github.com/hathach/tinyusb.git "$TINYUSB_COMMIT" master 9
 fetch_commit components/arduino https://github.com/espressif/arduino-esp32.git "$ARDUINO_COMMIT" idf-release/v5.5 9
